@@ -14,6 +14,18 @@
 
 Only `public/` is web-reachable; `src/`, `config/`, `database/`, `tests/`, `docs/` are outside the document root (checked: 404).
 
+## Assignment 3 — integration with PaceMate (release 7)
+Add to the alwaysdata site *environment variables* (never in Git):
+| Variable | Value |
+|---|---|
+| `PARTNER_KEY_PACEMATE` | key A — PaceMate sends it when it posts trail reports (PaceMate `TRAILSENSE_API_KEY`) |
+| `PACEMATE_API_URL` | PaceMate partner API entry, e.g. `https://datc.alwaysdata.net/api.php` |
+| `PACEMATE_API_KEY` | key B — PaceMate's `PARTNER_KEY_TRAILSENSE` |
+
+Migration `007_partner_reports.sql` runs by itself on the first request after the deploy (ADR-014). Check afterwards:
+`curl -X POST https://amanesenx.alwaysdata.net/api/v1/trails/3/reports` → `401` (key required), and a trail page shows
+"Club trail runs here · PaceMate". Without `PACEMATE_API_URL`/`PACEMATE_API_KEY` that section is simply hidden.
+
 ## Operations
 - **Deploy a change:** commit + push to `main`; wait ≤ 5 min. Task log: alwaysdata admin → Advanced → Scheduled tasks → Logs.
 - **Keep the demo plans upcoming:** migration 006 already ran on the live database (ADR-021); to repeat, run `php bin/demo-refresh.php` over SSH.

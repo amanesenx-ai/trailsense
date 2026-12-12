@@ -13,7 +13,11 @@ PHP 8.x (no framework, no Composer at runtime) · PostgreSQL 16/17 · HTML + one
 - Run all tests: `php tests/run.php`  (must print `FAILED: 0`)  · one suite: `php tests/run.php unit|integration|http`
 - Test DB is `trailsense_test`, set in config/config.php `db_test`; tests reset it themselves.
 - Schema change = edit `database/schema.sql` **and** add `database/migrations/NNN_name.sql` (+ bump the version row at the end of schema.sql). The live DB upgrades itself on the next request (Core/Installer).
-- Public API lives in `src/Api` (read-only JSON, no personal data); document every endpoint in docs/API.md + docs/openapi.yaml.
+- Public API lives in `src/Api` (JSON, no personal data); document every endpoint in docs/API.md + docs/openapi.yaml.
+- Integration with PaceMate (Assignment 3): read docs/INTEGRATION.md first. Writes only through `POST /api/v1/trails/{id}/reports` with a
+  partner key (`Api/PartnerAuth`). Calls to PaceMate only through `src/Integrations/PaceMateClient` (timeout, cache, contract check);
+  a PaceMate failure must never break a TrailSense page. Inside v1 only add fields; breaking changes = v2.
+- Tests for the integration use fixtures recorded from the real PaceMate API and the stub in tests/fixtures/pacemate-stub (never the live PaceMate).
 
 ## Architecture rules (layered)
 - `public/index.php` is the only entry point. Routes are declared in `src/routes.php` (`?r=name`).

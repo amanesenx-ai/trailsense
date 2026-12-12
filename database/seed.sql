@@ -98,6 +98,10 @@ INSERT INTO trail_report (trail_id, user_id, condition, note, created_at) VALUES
 (4, 4, 'good', 'Walkways dry and open.', now() - interval '5 days'),
 (8, 2, 'obstacle', 'Fallen pine across the path just before the summit, easy to step around.', now() - interval '20 days'),
 (2, 1, 'good', '', now() - interval '40 days');
+-- Release 7: a report sent by PaceMate (partner app) after a club trail run — no TrailSense user, idempotent external id
+INSERT INTO trail_report (trail_id, user_id, condition, note, created_at, source, external_id, reporter_name) VALUES
+(3, NULL, 'muddy', 'Ran it with the club on Sunday: slippery schist on the descent to the river.', now() - interval '3 days',
+ 'pacemate', 'pacemate-seed-1', 'Ana S. · Porto Running Community');
 
 -- Elevation profiles (release 4, ADR-019): Open-Meteo Elevation API, 81 samples per trail
 UPDATE trail SET elevation_profile = '[[0.0,54],[0.05,54],[0.11,53],[0.16,53],[0.21,56],[0.27,56],[0.32,56],[0.37,58],[0.42,58],[0.48,53],[0.53,53],[0.58,53],[0.64,51],[0.69,44],[0.74,41],[0.8,41],[0.85,44],[0.9,46],[0.96,46],[1.01,41],[1.06,41],[1.12,38],[1.17,35],[1.22,35],[1.28,42],[1.33,42],[1.38,38],[1.44,38],[1.49,38],[1.54,47],[1.6,39],[1.65,39],[1.7,35],[1.75,35],[1.81,60],[1.86,52],[1.92,39],[1.97,39],[2.02,30],[2.07,46],[2.13,33],[2.18,33],[2.23,27],[2.29,27],[2.34,27],[2.39,45],[2.45,26],[2.5,26],[2.55,18],[2.61,18],[2.66,18],[2.71,17],[2.77,20],[2.82,20],[2.87,12],[2.92,12],[2.98,27],[3.03,15],[3.08,33],[3.14,18],[3.19,33],[3.24,13],[3.3,14],[3.35,14],[3.4,14],[3.46,14],[3.51,8],[3.56,12],[3.62,9],[3.67,9],[3.72,9],[3.78,5],[3.83,5],[3.88,5],[3.94,5],[3.99,6],[4.04,7],[4.09,7],[4.15,7],[4.2,3],[4.25,0]]' WHERE id = 1;

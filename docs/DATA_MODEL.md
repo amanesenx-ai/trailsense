@@ -7,7 +7,7 @@ Authoritative SQL: `database/schema.sql` (+ `database/migrations/`). Diagram: `e
 | app_user | id | — | email UNIQUE; role ∈ {hiker, organizer} | F8 sign-in and roles |
 | trail_photo | id | trail_id → trail (CASCADE) | (trail_id, position) UNIQUE; URLs only from upload.wikimedia.org | F1.3 licensed photos with author/licence |
 | hike_participant | (plan_id, user_id) | plan_id → hike_plan (CASCADE); user_id → app_user (CASCADE) | composite PK = one join per user | F9.2 **many-to-many** users × group hikes |
-| trail_report | id | trail_id → trail (CASCADE); user_id → app_user (CASCADE) | condition ∈ {good, muddy, obstacle, overgrown, closed} | F10 community reports |
+| trail_report | id | trail_id → trail (CASCADE); user_id → app_user (CASCADE), **NULL for partner reports** | condition ∈ {good, muddy, obstacle, overgrown, closed}; release 7: source ∈ {trailsense, pacemate}; trailsense ⇒ user_id; partner ⇒ external_id + reporter_name; UNIQUE (source, external_id) | F10 community reports; release 7 partner reports from PaceMate (ADR-024) |
 | activity_like | (activity_id, user_id) | → activity, → app_user (CASCADE) | composite PK = one like per user | F6.2 likes (many-to-many) |
 | activity_comment | id | → activity, → app_user (CASCADE) | body 1–500 chars | F6.2 comments |
 | schema_migration | version | — | — | ADR-014 applied migrations |

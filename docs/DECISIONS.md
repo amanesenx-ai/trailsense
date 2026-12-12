@@ -155,3 +155,24 @@ Each decision: the context, what I decided, the alternatives I set aside and why
 - Decision: `.github/workflows/screenshots.yml` starts the app on a GitHub runner (throwaway database from `seed.sql`, real Open-Meteo/IPMA, real tiles and photos) and `bin/screenshots.py` captures every screen; the images are committed to the `screenshots` branch and copied to `docs/screenshots/a2/`.
 - Alternatives: take screenshots by hand (slow, not repeatable, easy to miss a screen); local screenshots from the development machine (no access to the real weather, maps and photos).
 - Consequences: screenshots are reproducible and show real data sources; no live credentials are used.
+
+## ADR-023 — Partner write API with one key per partner (Assignment 3)
+- Date: 2026-12-11 · Status: accepted
+- Context: PaceMate (running clubs) sends trail condition reports after club trail runs. Until now the API was read-only and public (ADR-013); a write must not be open to anyone.
+- Decision: one endpoint `POST /api/v1/trails/{id}/reports`, protected by a secret key per partner app (`partner_keys` in config or `PARTNER_KEY_<NAME>` env), sent as `Authorization: Bearer` or `X-API-Key`, compared with `hash_equals`. Reads stay public. Errors keep the v1 shape and add `fields` for 422.
+- Alternatives: OAuth 2 client credentials (more moving parts for two servers we both control); signing each request with HMAC (stronger against replay, but more work for both teams and not needed over HTTPS); opening the endpoint (spam).
+- Consequences: keys must be rotated on both servers together; tests in `tests/Http/PartnerApiTest.php`.
+
+## ADR-024 — Partner reports are TrailSense reports with a source, idempotent on the partner's id
+- Date: 2026-12-11 · Status: accepted
+- Context: a PaceMate runner has no TrailSense account; a network timeout can make PaceMate send the same report twice.
+- Decision: migration 007 makes `trail_report.user_id` nullable and adds `source`, `external_id`, `reporter_name`, with a CHECK that TrailSense reports have a user and partner reports have an external id and a name, and a unique `(source, external_id)`. `INSERT … ON CONFLICT DO NOTHING` returns the first report (`200`, `replayed: true`). The same id on another trail is a conflict (409). Partner reports count in the risk check like any report (a `closed` report → warning).
+- Alternatives: a separate `partner_report` table (every query and the risk check would need a UNION); creating a fake TrailSense user per runner (personal data we do not need).
+- Consequences: one list of reports for hikers, marked "via PaceMate"; old reports migrate unchanged (tested on a release-1 database).
+
+## ADR-025 — Consuming PaceMate: short timeout, cache, stale fallback, contract check
+- Date: 2026-12-11 · Status: accepted
+- Context: the trail page now shows club runs from PaceMate (another team, another server). If PaceMate is slow or down, the trail page must not suffer.
+- Decision: `Integrations/PaceMateClient` calls PaceMate's partner API with a 2 s connect / 4 s total timeout, caches good answers 5 min on disk, shows the last good answer (≤ 24 h) marked as earlier data when PaceMate fails, and checks each item against the contract (bad items dropped, `javascript:` links refused). Any failure becomes a friendly message, never an error page. With no URL or key configured the section is hidden.
+- Alternatives: call PaceMate from the browser (would expose the key and need CORS on PaceMate); copy PaceMate runs into our database with a sync job (stale data, more to keep consistent).
+- Consequences: places can be up to 5 minutes old (said on the page); tested with a stub server in `tests/Http/PaceMateTrailRunsTest.php`.

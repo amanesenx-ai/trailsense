@@ -68,3 +68,16 @@ Security checklist (run with the security-reviewer subagent prompt + grep scan):
 | Hike mode at home, before Start | Done 0.00 km, Left = whole trail | ✅ |
 | Start at the trail start, walk a third, step off the route | 0.00 → ~1.4 km; numbers stop while off the route | ✅ |
 | GitHub Actions | tests and screenshots workflows green | ✅ |
+
+## M-A3 — integration with PaceMate (Assignment 3) · to run on the live sites before the presentation
+| Step | Expected | Result |
+|---|---|---|
+| PaceMate organizer → Create a run → Trail → search "Valongo" → pick Trilho do Castelo → Publish | Run created; card shows "Trail run · Trilho do Castelo" | ✅ local |
+| PaceMate runner → open that run | "Trail run" block with TrailSense verdict, time window and factors | ✅ local |
+| TrailSense → Trails → Trilho do Castelo → "Club trail runs here · PaceMate" | The run with club, date, places left, "View on PaceMate" | ✅ local |
+| "View on PaceMate" while signed out of PaceMate → sign in | The same run opens after the login | ✅ local |
+| PaceMate runner → My Running → past trail run → "How was the trail?" → Muddy + note → Send | "You told TrailSense…" | ✅ local |
+| TrailSense trail page → Trail conditions | Report with "via PaceMate" | ✅ local |
+| Stop PaceMate (or wrong key) → TrailSense trail page | Page loads; "PaceMate is not answering right now" | ✅ local (test) |
+| Stop TrailSense → PaceMate run details | Run opens; "TrailSense is not answering right now" | ✅ local (test) |
+| `php tests/e2e/cross_system.php <PaceMate URL> <TrailSense URL>` (in PaceMate) | "All cross-system checks passed." | ✅ local · ☐ live |

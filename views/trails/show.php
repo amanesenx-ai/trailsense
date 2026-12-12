@@ -84,11 +84,18 @@ $today = $outlook['days'][0] ?? null; ?>
         <div class="drop-body grid-2"><?php foreach ($groupHikes as $h): ?><?= View::partial('partials/group-card', ['h' => $h]) ?><?php endforeach; ?></div>
     </details>
 <?php endif; ?>
+<?php if ($trailRuns['status'] !== 'disabled'): ?>
+    <details class="drop drop-pacemate"<?= $trailRuns['runs'] ? ' open' : '' ?>>
+        <summary class="drop-sum"><?= \TrailSense\Core\Icons::svg('group', 'drop-icon') ?><span class="drop-title">Club trail runs here · PaceMate</span>
+            <span class="drop-preview"><?= $trailRuns['runs'] ? e(count($trailRuns['runs'])) . ' upcoming · run it with a club' : ($trailRuns['status'] === 'ok' ? 'No club runs planned yet' : 'Not available right now') ?></span></summary>
+        <div class="drop-body"><?= View::partial('partials/trail-runs', ['tr' => $trailRuns]) ?></div>
+    </details>
+<?php endif; ?>
     <details class="drop"<?= $errors ? ' open' : '' ?>>
-        <summary class="drop-sum"><?= \TrailSense\Core\Icons::svg('alert', 'drop-icon') ?><span class="drop-title">Trail conditions from hikers</span>
+        <summary class="drop-sum"><?= \TrailSense\Core\Icons::svg('alert', 'drop-icon') ?><span class="drop-title">Trail conditions from hikers and runners</span>
             <span class="drop-preview"><?= $reports ? e($conditions[$reports[0]['condition']]) . ' · ' . ((int) $reports[0]['age_days'] === 0 ? 'today' : e($reports[0]['age_days']) . ' days ago') : 'No reports yet' ?></span></summary>
 <section class="card reports" aria-labelledby="rep-h">
-    <h2 id="rep-h" class="sr-only">Trail conditions from hikers</h2>
+    <h2 id="rep-h" class="sr-only">Trail conditions from hikers and runners</h2>
     <?php if ($reports === []): ?>
         <p class="muted">No reports yet. Hiked it recently? Tell others how it was.</p>
     <?php else: ?>
@@ -96,7 +103,7 @@ $today = $outlook['days'][0] ?? null; ?>
             <?php foreach ($reports as $r): ?>
                 <li class="report report-<?= e($r['condition']) ?><?= (int) $r['age_days'] > 30 ? ' report-old' : '' ?>">
                     <span class="report-cond"><?= e($conditions[$r['condition']]) ?></span>
-                    <span class="muted small"><a href="<?= e(url('profile', ['id' => $r['user_id']])) ?>"><?= e($r['author']) ?></a> ·
+                    <span class="muted small"><?php if ($r['user_id'] !== null): ?><a href="<?= e(url('profile', ['id' => $r['user_id']])) ?>"><?= e($r['author']) ?></a><?php else: ?><?= e($r['author']) ?> <span class="badge-partner" title="Sent by a runner through PaceMate after a club trail run">via PaceMate</span><?php endif; ?> ·
                         <?= (int) $r['age_days'] === 0 ? 'today' : e($r['age_days']) . ' days ago' ?><?= (int) $r['age_days'] > 30 ? ' (old)' : '' ?></span>
                     <?php if ($r['note'] !== ''): ?><p><?= e($r['note']) ?></p><?php endif; ?>
                 </li>

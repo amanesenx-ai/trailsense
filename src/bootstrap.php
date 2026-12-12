@@ -64,6 +64,9 @@ function config_from_env(): array
         'weather_provider' => getenv('WEATHER_PROVIDER') ?: 'open-meteo',
         'debug' => getenv('APP_DEBUG') === '1',
         'timezone' => 'Europe/Lisbon',
+        // Release 7: PaceMate integration (read in PaceMateClient / PartnerAuth from env as well)
+        'pacemate' => ['api_url' => getenv('PACEMATE_API_URL') ?: '', 'api_key' => getenv('PACEMATE_API_KEY') ?: ''],
+        'partner_keys' => ['pacemate' => getenv('PARTNER_KEY_PACEMATE') ?: ''],
     ];
 }
 

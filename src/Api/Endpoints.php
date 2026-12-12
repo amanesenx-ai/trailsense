@@ -34,7 +34,9 @@ final class Endpoints
                 'GET /api/v1/trails/{id}/conditions?date=YYYY-MM-DD&start=HH:MM&duration=MINUTES',
                 'GET /api/v1/group-hikes',
                 'GET /api/v1/feed?limit=1..50',
+                'POST /api/v1/trails/{id}/reports  (partner apps, API key required)',
             ],
+            'partners' => ['PaceMate (running clubs): sends trail reports after club trail runs'],
             'sources' => ['OpenStreetMap contributors (routes, ODbL)', 'Open-Meteo (forecast)', 'IPMA (official warnings, fire risk)'],
         ];
     }
@@ -66,7 +68,7 @@ final class Endpoints
             'photos' => array_map(fn ($p) => ['url' => $p['thumb_url'], 'author' => $p['author'], 'license' => $p['license'],
                 'source' => $p['source_url'], 'alt' => $p['alt_text']], $this->trails->photos($id)),
             'recent_reports' => array_map(fn ($r) => ['condition' => $r['condition'], 'note' => $r['note'],
-                'reported_at' => $r['created_at']], $reports),
+                'reported_at' => $r['created_at'], 'source' => $r['source']], $reports),
             'route_type' => \TrailSense\Domain\RouteType::describe((string) $t['ref'], (string) $t['name'], (float) $t['distance_km'],
                 (int) $t['est_duration_min'], \TrailSense\Core\Html::isTrue($t['is_loop'])),
             'climb' => \TrailSense\Domain\Climb::analyse($t['elevation_profile'] ?? [], (int) $t['elevation_gain_m'], (float) $t['distance_km']),
@@ -124,6 +126,36 @@ final class Endpoints
             'official' => ['source' => $c['alerts']->source, 'warning_level' => $c['alerts']->warningLevel,
                 'warnings' => $c['alerts']->warnings, 'fire_risk' => $c['alerts']->fireRisk, 'message' => $c['alerts']->message],
         ]];
+    }
+
+    /**
+     * Release 7: POST /trails/{id}/reports — a partner app (PaceMate) sends a trail condition report.
+     * Order: authenticate → find trail → parse JSON → validate → store (idempotent on external_id).
+     * @return array{0:int,1:array} HTTP status (201 created, 200 replay) and body
+     */
+    public function createReport(int $trailId, array $server, string $rawBody): array
+    {
+        $partner = PartnerAuth::require($server);
+        $t = $this->trails->find($trailId) ?? throw new ApiError(404, 'Trail not found.');
+        if (stripos((string) ($server['CONTENT_TYPE'] ?? $server['HTTP_CONTENT_TYPE'] ?? ''), 'application/json') === false) {
+            throw new ApiError(415, 'Send the report as JSON (Content-Type: application/json).');
+        }
+        $in = json_decode($rawBody, true);
+        if (!is_array($in)) {
+            throw new ApiError(400, 'The body is not valid JSON.');
+        }
+        $clean = ReportInput::validate($in);
+        [$row, $created] = (new TrailReportRepository(Database::connection()))->createFromPartner(
+            $trailId, $partner, $clean['external_id'], $clean['reporter_name'], $clean['condition'], $clean['note']);
+        if ((int) $row['trail_id'] !== $trailId) {
+            throw new ApiError(409, 'This external_id was already used for another trail.');
+        }
+        return [$created ? 201 : 200, ['data' => [
+            'id' => (int) $row['id'], 'trail' => ['id' => $trailId, 'name' => $t['name'], 'link' => self::link('/trail', $trailId)],
+            'condition' => $row['condition'], 'note' => $row['note'], 'reporter_name' => $row['reporter_name'],
+            'source' => $row['source'], 'external_id' => $row['external_id'], 'reported_at' => $row['created_at'],
+            'replayed' => !$created,
+        ]]];
     }
 
     public function groupHikes(): array

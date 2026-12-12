@@ -11,6 +11,13 @@ Demo accounts (fictional people) are shared privately, not published.
 
 ![TrailSense risk check: a verdict with its reason and the hour-by-hour forecast for the hike](public/assets/img/shot-risk.jpg)
 
+## Assignment 3 — integration with PaceMate
+TrailSense and PaceMate (running clubs) stay two products and work together through REST APIs: PaceMate organizers put club runs on
+TrailSense trails and runners see TrailSense's risk verdict; TrailSense shows those club runs on its trail pages; after a run, runners
+send trail reports that hikers see (and a "closed" report changes the hikers' risk check). Design, APIs, tests and configuration:
+**[docs/INTEGRATION.md](docs/INTEGRATION.md)** · new endpoint `POST /api/v1/trails/{id}/reports` ([docs/API.md](docs/API.md)) ·
+ADR-023 to ADR-025 in [docs/DECISIONS.md](docs/DECISIONS.md).
+
 ## Scope
 - **Core MVP (Assignment 1 Priority 0):** sign in with roles (hiker / club organizer) · trail discovery · plan a hike ·
   forecast for the hike hours → rule-based risk check with rule and precaution · group hike with briefing ·
@@ -29,7 +36,7 @@ Hosted on alwaysdata (auto-deploy from GitHub). No AI is used inside the product
 cp config/config.example.php config/config.php   # set DB credentials, base_url '/', weather_provider
 php bin/db-reset.php                             # schema + demo data (seed.sql)
 php -S localhost:8000 -t public                  # open http://localhost:8000
-php tests/run.php                                # 175 tests: unit (incl. JavaScript with Node), integration, HTTP — must print FAILED: 0
+php tests/run.php                                # 198 tests: unit (incl. JavaScript with Node), integration, HTTP — must print FAILED: 0
 ```
 The same suite runs on GitHub Actions on every push ([.github/workflows/tests.yml](.github/workflows/tests.yml)).
 

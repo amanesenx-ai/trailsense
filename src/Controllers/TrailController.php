@@ -66,6 +66,8 @@ final class TrailController
             'saved' => (new \TrailSense\Repositories\FavouriteRepository($db))->isSaved($user['id'], (int) $trail['id']),
             'reports' => (new TrailReportRepository($db))->recent((int) $trail['id']),
             'groupHikes' => (new ParticipantRepository($db))->upcomingGroupHikes($user['id'], (int) $trail['id'], 5),
+            // Release 7: club trail runs on this trail, from the PaceMate partner API (never breaks the page)
+            'trailRuns' => \TrailSense\Integrations\PaceMateClient::fromConfig()->trailRuns((int) $trail['id']),
             'conditions' => TrailReportRepository::CONDITIONS,
             'errors' => $errors,
             'old' => $old,

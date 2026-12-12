@@ -1,0 +1,79 @@
+{
+    "api_version": "1",
+    "partner": "trailsense",
+    "count": 3,
+    "data": [
+        {
+            "id": 20,
+            "title": "Trail Run: Serras do Porto (Castelo loop)",
+            "club": {
+                "name": "Porto Running Community"
+            },
+            "starts_at": "2026-12-13T09:00:00+00:00",
+            "city": "Valongo",
+            "meeting_point": "Trilho do Castelo start, Valongo",
+            "distance_km": 5.8,
+            "pace": {
+                "min_sec_per_km": 390,
+                "max_sec_per_km": 450,
+                "label": "6:30–7:30"
+            },
+            "level": "intermediate",
+            "capacity": 15,
+            "spots_left": 11,
+            "trail": {
+                "id": 3,
+                "name": "Trilho do Castelo"
+            },
+            "link": "http://localhost:8001/index.php?run=20"
+        },
+        {
+            "id": 19,
+            "title": "Roman Mines Hill Repeats",
+            "club": {
+                "name": "Porto Running Community"
+            },
+            "starts_at": "2026-12-14T08:30:00+00:00",
+            "city": "Valongo",
+            "meeting_point": "Trilho dos Romanos start, Valongo",
+            "distance_km": 4.1,
+            "pace": {
+                "min_sec_per_km": 360,
+                "max_sec_per_km": 420,
+                "label": "6:00–7:00"
+            },
+            "level": "advanced",
+            "capacity": 10,
+            "spots_left": 8,
+            "trail": {
+                "id": 2,
+                "name": "Trilho dos Romanos"
+            },
+            "link": "http://localhost:8001/index.php?run=19"
+        },
+        {
+            "id": 21,
+            "title": "Febros Riverside Trail",
+            "club": {
+                "name": "Matosinhos Runners"
+            },
+            "starts_at": "2026-12-16T09:30:00+00:00",
+            "city": "Gaia",
+            "meeting_point": "Parque Biológico de Gaia, entrance",
+            "distance_km": 4.3,
+            "pace": {
+                "min_sec_per_km": 390,
+                "max_sec_per_km": 450,
+                "label": "6:30–7:30"
+            },
+            "level": "beginner",
+            "capacity": 20,
+            "spots_left": 19,
+            "trail": {
+                "id": 1,
+                "name": "Trilho do Rio Febros"
+            },
+            "link": "http://localhost:8001/index.php?run=21"
+        }
+    ]
+}

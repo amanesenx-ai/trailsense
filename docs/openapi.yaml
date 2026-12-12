@@ -2,7 +2,9 @@ openapi: 3.0.3
 info:
   title: TrailSense API
   version: "1.0"
-  description: Read-only API of TrailSense. Routes © OpenStreetMap contributors; forecast Open-Meteo; warnings IPMA.
+  description: >-
+    API of TrailSense. Read endpoints are public. Release 7 (Assignment 3) adds one write endpoint for partner apps
+    (PaceMate), protected by a per-partner API key. Routes © OpenStreetMap contributors; forecast Open-Meteo; warnings IPMA.
 servers:
   - url: https://amanesenx.alwaysdata.net/api/v1
 paths:
@@ -35,6 +37,33 @@ paths:
         "200": {description: "Conditions with rule results, verdict {key, title, reason}, forecast.hourly (time, temp, precip, gust, code, description, in_window) and sources {api, page, ipma}"}
         "400": {$ref: '#/components/responses/Error'}
         "404": {$ref: '#/components/responses/Error'}
+  /trails/{id}/reports:
+    post:
+      summary: "Release 7 — a partner app (PaceMate) sends a trail condition report. Idempotent on external_id."
+      security: [{partnerKey: []}, {partnerKeyHeader: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [condition, reporter_name, external_id]
+              properties:
+                condition: {type: string, enum: [good, muddy, obstacle, overgrown, closed]}
+                note: {type: string, maxLength: 300}
+                reporter_name: {type: string, minLength: 1, maxLength: 100, example: "Ana S. · Porto Running Community"}
+                external_id: {type: string, pattern: '^[A-Za-z0-9._:-]{1,80}$', example: pm-a18-u1}
+      responses:
+        "201": {description: Report stored, content: {application/json: {schema: {$ref: '#/components/schemas/PartnerReport'}}}}
+        "200": {description: "Same external_id already received: nothing new stored (replayed = true)", content: {application/json: {schema: {$ref: '#/components/schemas/PartnerReport'}}}}
+        "400": {$ref: '#/components/responses/Error'}
+        "401": {$ref: '#/components/responses/Error'}
+        "403": {$ref: '#/components/responses/Error'}
+        "404": {$ref: '#/components/responses/Error'}
+        "409": {$ref: '#/components/responses/Error'}
+        "415": {$ref: '#/components/responses/Error'}
+        "422": {$ref: '#/components/responses/Error'}
   /group-hikes:
     get:
       summary: Upcoming group hikes
@@ -47,6 +76,9 @@ paths:
         "200": {description: Posts}
         "400": {$ref: '#/components/responses/Error'}
 components:
+  securitySchemes:
+    partnerKey: {type: http, scheme: bearer, description: "Per-partner API key (release 7)"}
+    partnerKeyHeader: {type: apiKey, in: header, name: X-API-Key, description: "Same key, for servers that drop Authorization"}
   responses:
     Error:
       description: Error
@@ -55,8 +87,28 @@ components:
           schema:
             type: object
             properties:
-              error: {type: object, properties: {status: {type: integer}, message: {type: string}}}
+              error:
+                type: object
+                properties:
+                  status: {type: integer}
+                  message: {type: string}
+                  fields: {type: object, additionalProperties: {type: string}, description: "422 only: one message per invalid field"}
   schemas:
+    PartnerReport:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id: {type: integer}
+            trail: {type: object, properties: {id: {type: integer}, name: {type: string}, link: {type: string}}}
+            condition: {type: string}
+            note: {type: string}
+            reporter_name: {type: string}
+            source: {type: string, enum: [pacemate]}
+            external_id: {type: string}
+            reported_at: {type: string}
+            replayed: {type: boolean}
     Point: {type: object, properties: {lat: {type: number}, lon: {type: number}}}
     Trail:
       type: object

@@ -161,12 +161,20 @@ CREATE INDEX idx_activity_created ON activity (created_at DESC);
 CREATE TABLE trail_report (
     id         SERIAL PRIMARY KEY,
     trail_id   INTEGER     NOT NULL REFERENCES trail(id)    ON DELETE CASCADE,
-    user_id    INTEGER     NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,
+    user_id    INTEGER              REFERENCES app_user(id) ON DELETE CASCADE,   -- NULL for partner reports (release 7)
     condition  VARCHAR(10) NOT NULL CHECK (condition IN ('good', 'muddy', 'obstacle', 'overgrown', 'closed')),
     note       VARCHAR(300) NOT NULL DEFAULT '',
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    -- Release 7 (integration with PaceMate): reports sent by partner apps through POST /api/v1/trails/{id}/reports
+    source        VARCHAR(20)  NOT NULL DEFAULT 'trailsense' CONSTRAINT ck_report_source CHECK (source IN ('trailsense', 'pacemate')),
+    external_id   VARCHAR(80),
+    reporter_name VARCHAR(100),
+    CONSTRAINT ck_report_author CHECK (
+        (source = 'trailsense' AND user_id IS NOT NULL)
+        OR (source <> 'trailsense' AND external_id IS NOT NULL AND reporter_name IS NOT NULL))
 );
 CREATE INDEX idx_report_trail_date ON trail_report (trail_id, created_at DESC);
+CREATE UNIQUE INDEX uq_report_external ON trail_report (source, external_id) WHERE external_id IS NOT NULL;
 
 -- Likes (many-to-many) and comments on published hikes (F6.2)
 CREATE TABLE activity_like (
@@ -207,4 +215,4 @@ CREATE TABLE trail_favourite (
 );
 CREATE INDEX trail_favourite_trail ON trail_favourite (trail_id);
 
-INSERT INTO schema_migration (version) VALUES (1), (2), (3), (4), (5), (6);
+INSERT INTO schema_migration (version) VALUES (1), (2), (3), (4), (5), (6), (7);

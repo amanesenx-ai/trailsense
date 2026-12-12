@@ -27,18 +27,30 @@ final class Router
     {
         header('Content-Type: application/json; charset=utf-8');
         header('Access-Control-Allow-Origin: *');
-        header('Access-Control-Allow-Methods: GET, OPTIONS');
+        header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+        header('Access-Control-Allow-Headers: Authorization, X-API-Key, Content-Type');
         header('Cache-Control: no-store');
+        header('X-API-Version: 1');
         if ($method === 'OPTIONS') {
             http_response_code(204);
             return;
         }
         try {
-            if ($method !== 'GET') {
-                throw new ApiError(405, 'Only GET is supported: this API is read-only.');
-            }
             $api = new Endpoints();
             $path = rtrim($path, '/') ?: '/';
+            // Release 7: the only write endpoint, for partner apps with an API key (ADR-023).
+            if (preg_match('#^/trails/(\d+)/reports$#', $path, $m)) {
+                if ($method !== 'POST') {
+                    throw new ApiError(405, 'Use POST to send a trail report. Reports are listed in GET /api/v1/trails/{id}.');
+                }
+                [$status, $data] = $api->createReport((int) $m[1], $_SERVER, (string) file_get_contents('php://input'));
+                http_response_code($status);
+                echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+                return;
+            }
+            if ($method !== 'GET') {
+                throw new ApiError(405, 'Only GET is supported here: this part of the API is read-only.');
+            }
             $data = match (true) {
                 $path === '/' => $api->index(),
                 $path === '/trails' => $api->trails($_GET),
@@ -51,7 +63,11 @@ final class Router
             echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
         } catch (ApiError $e) {
             http_response_code($e->status);
-            echo json_encode(['error' => ['status' => $e->status, 'message' => $e->getMessage()]], JSON_UNESCAPED_UNICODE);
+            $error = ['status' => $e->status, 'message' => $e->getMessage()];
+            if ($e->fields !== []) {
+                $error['fields'] = $e->fields;
+            }
+            echo json_encode(['error' => $error], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $e) {
             error_log('[TrailSense API] ' . $e);
             http_response_code(500);

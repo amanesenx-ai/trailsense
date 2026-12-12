@@ -32,7 +32,9 @@ return [
         @mkdir(dirname(Installer::LEGACY_MARKER), 0775, true);
         file_put_contents(Installer::LEGACY_MARKER, "2026-11-17T23:05:54+00:00\n");
         @unlink(Installer::markerFile());
-        assertSame('migrated:2,3,4,5,6', Installer::ensureInstalled($pdo));
+        assertSame('migrated:2,3,4,5,6,7', Installer::ensureInstalled($pdo));
+        // release 7 (PaceMate integration): old reports keep their author and are marked as TrailSense reports
+        assertSame(0, (int) $pdo->query("SELECT COUNT(*) FROM trail_report WHERE source <> 'trailsense' OR user_id IS NULL")->fetchColumn());
         assertSame(11, (int) $pdo->query('SELECT COUNT(*) FROM trail')->fetchColumn());
         assertSame(30, (int) $pdo->query('SELECT COUNT(*) FROM trail_photo')->fetchColumn());
         assertSame(6, (int) $pdo->query('SELECT COUNT(*) FROM hike_plan')->fetchColumn(), 'user data kept');

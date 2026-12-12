@@ -77,3 +77,18 @@
 ## Responsibility
 I am responsible for the content of this project and of the report. The agent is a tool; commits made with it are
 marked "Co-Authored-By: Claude" so that the way the work was done stays visible.
+
+## Assignment 3 — integration with PaceMate
+- **How it was used:** the integration design (docs/INTEGRATION.md), the code on both sides and the tests were produced with Claude
+  (Anthropic) as a coding agent, from the assignment text and both A2 repositories. The agent first ran both A2 test suites to have a
+  baseline (175 and 129 + 22 passing), then worked in small steps, running the suites after each one.
+- **Rules it followed:** CLAUDE.md of each project (layers, prepared statements, escaping, no new dependencies), plus new rules for the
+  integration (CLAUDE.md, ADR-023 to ADR-025).
+- **How we checked it:** every claim of "works" is backed by a test that was run (198 TrailSense, 163 + 25 PaceMate, 15 cross-system
+  checks); screens checked in a real browser at phone width; fixtures recorded from the real APIs, not invented.
+- **What the agent got wrong and how it was caught:** a migration test that expected the old version list (caught by the suite, test
+  updated to also check old reports keep their author); a stale local database that missed the new columns (caught by a 500 in the API
+  log, fixed by resetting the dev database, and documented that production migrates by itself); two wrong expectations in its own tests
+  (run-window rounding, top-pick card) fixed after reading the code; a duplicated "not published yet" text in the PaceMate verdict found
+  in a screenshot and removed.
+- **To fill in by us:** _who reviewed which part, what we changed by hand, and our individual contributions (required by the assessment)._

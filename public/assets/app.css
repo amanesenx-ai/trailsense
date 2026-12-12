@@ -821,3 +821,12 @@ html { scroll-behavior: smooth; }
 /* landing hero: value proposition chips (rev. 23 Nov) */
 .hero-chips { list-style: none; margin: 4px 0 18px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .hero-chips li { padding: 6px 12px; border-radius: 999px; background: rgba(9, 26, 19, .62); border: 1px solid rgba(255, 255, 255, .28); color: #fff; font-size: 14.5px; font-weight: 600; }
+
+/* Release 7: integration with PaceMate (club trail runs + partner reports) */
+.trail-runs { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 10px; }
+.trail-run { display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    padding: 12px; border: 1px solid var(--line, #3a3a3a); border-radius: 12px; }
+.trail-run .title { font-weight: 700; margin: 0 0 2px; }
+.trail-run p { margin: 2px 0; }
+.badge-partner { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700;
+    border: 1px solid currentColor; letter-spacing: .02em; }
