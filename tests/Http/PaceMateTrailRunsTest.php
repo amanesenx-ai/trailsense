@@ -46,6 +46,12 @@ return [
         }
         assertNotContains('Roman Mines Hill Repeats', $b->body, 'runs of other trails are not shown');
     },
+    'each club run has a high-contrast PaceMate button that opens the partner app (AC15.2)' => function () use ($page) {
+        $b = $page(3);
+        assertContains('class="btn btn-pacemate', $b->body);
+        assertContains('target="_blank" rel="noopener"', $b->body);
+        assertContains('(opens PaceMate)', $b->body);
+    },
     'a trail without club runs says so (empty state)' => function () use ($page) {
         $b = $page(7);
         assertSame(200, $b->status);

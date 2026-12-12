@@ -303,3 +303,12 @@ Out of scope still: following users (item 21 "if within MVP scope" — likes and
 - AC13.17 *As a hiker I want the clock to start counting the moment I press Start **so that** I can see the hike is running.* The clock shows m:ss (h:mm:ss after an hour) and updates every second from Start. (My request, 23 Nov.)
 - AC13.18 *As a hiker I want to finish a hike without publishing it **so that** I can just stop without posting to the community.* "Finish" shows the distance and time and three choices: Finish and publish (publish form pre-filled, as before), Finish without publishing (nothing is sent; a link back to my plan or the trail), and Keep hiking. (My request, 23 Nov.)
 - AC13.19 *As a hiker (or someone trying the app) I want to try the GPS where I am **so that** I can see the directions working without travelling to a trail.* "Try the GPS here" on the Trails page builds a 600 m square that starts at my position; the page says it is practice, not a trail, and may cross buildings; nothing is saved and there is no publish option. (My request, 23 Nov.)
+
+## 14. Release 9 — integration with PaceMate (Assignment 3, 2026-12-12)
+
+Details of the contract are in docs/INTEGRATION.md.
+
+### F15 Club trail runs from PaceMate
+- AC15.1 A trail page lists the upcoming PaceMate club runs on that trail (title, club, date, distance, pace, level, places left, meeting point); if PaceMate does not answer, the rest of the page still works.
+- AC15.2 Each club run has a clearly visible "View on PaceMate" button in PaceMate's colour (contrast ≥ 4.5:1), marked as opening the partner app, so hikers see where to go to join.
+

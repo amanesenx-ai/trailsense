@@ -98,3 +98,5 @@ Item-by-item mapping: docs/REVIEW_CHECKLIST.md. New ACs: AC0.1, AC1.16–1.19, A
 | AC13.17 | Hike clock counts seconds from Start | hike-core.js `formatElapsed`, hike.js tick | JS test *hike clock counts seconds from Start* |
 | AC13.18 | Finish without publishing | public/assets/hike-finish.js, views/hike/show.php | Http Release5FlowsTest offline/hike test; browser check |
 | AC13.19 | Practice route around the current position | Domain/PracticeRoute, HikeController::practice, app.js `data-practice` | Unit PracticeRouteTest; Http Release5FlowsTest *practice mode* |
+| AC15.1 | Club trail runs from PaceMate on the trail page | views/partials/trail-runs.php, src/Integrations/PaceMateClient.php | Http PaceMateTrailRunsTest |
+| AC15.2 | High-contrast "View on PaceMate" button | views/partials/trail-runs.php, public/assets/app.css (.btn-pacemate) | Http PaceMateTrailRunsTest *high-contrast PaceMate button* |

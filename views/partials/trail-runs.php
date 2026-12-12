@@ -16,7 +16,7 @@
                     · <span class="places<?= $left === 0 ? ' places-full' : '' ?>"><?= $left === 0 ? 'Full' : e($left) . ' place' . ($left === 1 ? '' : 's') . ' left' ?></span></p>
                 <?php if ($run['meeting_point'] !== ''): ?><p class="muted small">Meet: <?= e($run['meeting_point']) ?></p><?php endif; ?>
             </div>
-            <a class="btn btn-secondary btn-sm" href="<?= e($run['link']) ?>" target="_blank" rel="noopener">View on PaceMate <span class="sr-only">(opens PaceMate)</span></a>
+            <a class="btn btn-pacemate" href="<?= e($run['link']) ?>" target="_blank" rel="noopener"><span class="pm-mark" aria-hidden="true">P</span> View on PaceMate <span aria-hidden="true">↗</span><span class="sr-only">(opens PaceMate)</span></a>
         </li>
         <?php endforeach; ?>
     </ul>

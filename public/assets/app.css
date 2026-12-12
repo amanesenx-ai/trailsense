@@ -828,5 +828,12 @@ html { scroll-behavior: smooth; }
     padding: 12px; border: 1px solid var(--line, #3a3a3a); border-radius: 12px; }
 .trail-run .title { font-weight: 700; margin: 0 0 2px; }
 .trail-run p { margin: 2px 0; }
+/* AC15.2: partner button in PaceMate's colour — white on #C8401F is 4.9:1 */
+.btn-pacemate { background: #C8401F; color: #fff; border: 0; font-weight: 800; gap: 8px;
+    box-shadow: 0 4px 14px rgba(200, 64, 31, .35); }
+.btn-pacemate:hover { background: #A9341A; color: #fff; }
+.btn-pacemate .pm-mark { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px;
+    background: #fff; color: #C8401F; font-size: .8rem; font-weight: 900; }
+.trail-run:has(.btn-pacemate) { border-color: rgba(240, 107, 69, .55); }
 .badge-partner { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700;
     border: 1px solid currentColor; letter-spacing: .02em; }
